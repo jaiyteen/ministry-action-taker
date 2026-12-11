@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#1d4ed8" />
+<title>Ministry Action Hub</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<style>
+  :root{
+    --bg:#f4f6f9; --bg-2:#eef2f7; --card:#ffffff; --card-2:#fbfcfe;
+    --text:#131a24; --muted:#5d6878; --border:#dde3ec; --border-2:#e9eef5;
+    --accent:#1d4ed8; --accent-ink:#ffffff; --accent-soft:#eef4ff;
+    --fresh:#15803d; --fresh-bg:#dcfce7;
+    --aging:#b45309; --aging-bg:#fef3c7;
+    --overdue:#dc2626; --overdue-bg:#fee2e2;
+    --critical:#991b1b; --critical-bg:#fecaca;
+    --done:#0f766e; --done-bg:#ccfbf1;
+    --cleared:#475569; --cleared-bg:#f1f5f9;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(16,24,40,.18);
+    --radius:14px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0b1220; --bg-2:#111a2b; --card:#121b2b; --card-2:#152034;
+    --text:#e8eef8; --muted:#9aa8bd; --border:#243349; --border-2:#1d2a3d;
+    --accent:#4f83ff; --accent-ink:#08101f; --accent-soft:#15243d;
+    --fresh:#4ade80; --fresh-bg:#0f2c1d;
+    --aging:#fbbf24; --aging-bg:#33260a;
+    --overdue:#f87171; --overdue-bg:#3a1414;
+    --critical:#fca5a5; --critical-bg:#4a1515;
+    --done:#2dd4bf; --done-bg:#06302c;
+    --cleared:#94a3b8; --cleared-bg:#1e293b;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -200px, var(--bg-2), var(--bg) 70%);
+    color:var(--text); line-height:1.45;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:900px; margin:0 auto; padding:22px 16px 90px}
+  h1{font-size:1.28rem; margin:0; letter-spacing:-.01em}
+  .sub{color:var(--muted); font-size:.84rem; margin-top:2px}
+  .hidden{display:none !important}
+
+  /* header */
+  .top{display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px}
+  .brand{display:flex; align-items:center; gap:12px}
+  .mark{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(145deg,var(--accent),#7c3aed);
+    color:#fff; display:grid;place-items:center; font-weight:800; letter-spacing:.02em;
+    box-shadow:0 8px 20px -8px rgba(29,78,216,.65);
+  }
+  .top-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+
+  /* buttons */
+  .btn{
+    font:inherit; font-weight:600; font-size:.86rem; cursor:pointer;
+    border-radius:10px; padding:9px 14px; border:1px solid var(--accent);
+    background:var(--accent); color:var(--accent-ink);
+    transition:transform .08s ease, filter .15s ease, background .15s ease;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--card); color:var(--text); border-color:var(--border)}
+  .btn.ghost:hover{background:var(--card-2)}
+  .btn.danger{background:transparent; color:var(--overdue); border-color:var(--overdue)}
+  .btn.danger:hover{background:var(--overdue-bg)}
+  .btn.sm{padding:7px 11px; font-size:.8rem; border-radius:9px}
+  .btn.icon{padding:8px 10px}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+
+  /* banner */
+  .banner{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:var(--critical-bg); color:var(--critical); border:1px solid currentColor;
+    border-radius:12px; padding:11px 14px; margin-bottom:14px; font-size:.88rem; font-weight:600;
+  }
+  .banner.info{background:var(--accent-soft); color:var(--accent); font-weight:500}
+  .banner .spacer{flex:1}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:14px}
+  .stat{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:11px 12px; cursor:default; box-shadow:var(--shadow);
+  }
+  .stat.clickable{cursor:pointer}
+  .stat .n{font-size:1.35rem; font-weight:800; letter-spacing:-.02em; line-height:1.1}
+  .stat .l{font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:700; margin-top:3px}
+  .stat[data-tone="critical"] .n{color:var(--critical)}
+  .stat[data-tone="overdue"] .n{color:var(--overdue)}
+  .stat[data-tone="aging"] .n{color:var(--aging)}
+  .stat[data-tone="fresh"] .n{color:var(--fresh)}
+  .stat[data-tone="done"] .n{color:var(--done)}
+
+  /* panels */
+  .panel{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .panel.slim{padding:12px 14px}
+  .toolbar{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; background:var(--bg-2); padding:4px; border-radius:11px}
+  .tab{
+    font:inherit; font-size:.83rem; font-weight:700; cursor:pointer; border:0; background:transparent;
+    color:var(--muted); padding:7px 12px; border-radius:8px; display:flex; align-items:center; gap:6px;
+  }
+  .tab .pill{
+    font-size:.7rem; font-weight:800; background:var(--card); color:var(--muted);
+    border-radius:999px; padding:1px 7px; border:1px solid var(--border);
+  }
+  .tab.active{background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(16,24,40,.12)}
+  .tab.active .pill{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+  .tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+
+  input,select{font:inherit; font-size:.86rem; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
+  input[type="search"]{min-width:170px}
+  textarea{font:inherit; font-size:.86rem; width:100%; padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); resize:vertical}
+
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-bottom:12px}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%; display:inline-block}
+
+  /* reminder strip */
+  .reminder-strip{background:var(--card-2); border:1px solid var(--border-2); border-radius:12px; padding:12px; margin-bottom:12px}
+  .reminder-strip .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between}
+  .reminder-strip p{margin:8px 0 0; font-size:.82rem; color:var(--muted)}
+
+  /* list */
+  .list{display:flex; flex-direction:column; gap:9px}
+  .item{
+    display:flex; gap:12px; justify-content:space-between; align-items:flex-start;
+    background:var(--card-2); border:1px solid var(--border-2); border-left:4px solid var(--border);
+    border-radius:11px; padding:12px 13px; transition:box-shadow .15s ease, transform .08s ease;
+  }
+  .item:hover{box-shadow:var(--shadow)}
+  .item.urgency-fresh{border-left-color:var(--fresh)}
+  .item.urgency-aging{border-left-color:var(--aging)}
+  .item.urgency-overdue{border-left-color:var(--overdue)}
+  .item.urgency-critical{border-left-color:var(--critical); background:linear-gradient(90deg,var(--critical-bg),var(--card-2) 45%)}
+  .item.urgency-done{border-left-color:var(--done)}
+  .item.urgency-cleared{border-left-color:var(--cleared)}
+  .item-main{min-width:0; flex:1}
+  .action-title{font-weight:650; font-size:.95rem; overflow-wrap:anywhere}
+  .item.urgency-cleared .action-title, .item.urgency-done .action-title{color:var(--muted)}
+  .meta{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:.76rem; color:var(--muted)}
+  .badge{font-size:.7rem; font-weight:800; letter-spacing:.02em; padding:2px 8px; border-radius:999px; white-space:nowrap}
+  .badge.fresh{background:var(--fresh-bg); color:var(--fresh)}
+  .badge.aging{background:var(--aging-bg); color:var(--aging)}
+  .badge.overdue{background:var(--overdue-bg); color:var(--overdue)}
+  .badge.critical{background:var(--critical-bg); color:var(--critical)}
+  .badge.Done{background:var(--done-bg); color:var(--done)}
+  .badge.Cleared{background:var(--cleared-bg); color:var(--cleared)}
+  .notes{font-size:.78rem; color:var(--muted); margin-top:6px; padding-left:2px; border-left:2px solid var(--border); padding:2px 0 2px 8px; overflow-wrap:anywhere}
+  .item-actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; flex:0 0 auto}
+  .pending{font-size:.7rem; color:var(--aging); font-weight:700}
+  .src{font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
+       border:1px solid var(--border); border-radius:5px; padding:1px 5px; font-weight:700}
+
+  .empty{text-align:center; padding:30px 12px; color:var(--muted); font-size:.88rem}
+  .empty .big{font-size:1.6rem; display:block; margin-bottom:6px; opacity:.7}
+  .footnote{font-size:.76rem; color:var(--muted); margin-top:12px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+
+  /* bridge */
+  .bridge-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:9px; flex-wrap:wrap}
+  .bridge-head strong{font-size:.87rem}
+  .bridge-row{display:flex; gap:8px; flex-wrap:wrap}
+  .bridge-row input{flex:1; min-width:200px}
+
+  /* overlay + modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(9,14,24,.55); backdrop-filter:blur(2px);
+    display:flex; align-items:flex-end; justify-content:center; padding:0; z-index:50;
+  }
+  @media(min-width:640px){ .overlay{align-items:center; padding:24px} }
+  .modal{
+    background:var(--card); width:100%; max-width:560px; border-radius:18px 18px 0 0;
+    padding:18px; max-height:92vh; overflow:auto; box-shadow:0 -8px 40px rgba(0,0,0,.35);
+    animation:rise .18s ease-out;
+  }
+  @media(min-width:640px){ .modal{border-radius:18px} }
+  @keyframes rise{from{transform:translateY(14px); opacity:.6} to{transform:none; opacity:1}}
+  .modal h2{margin:0 0 3px; font-size:1.05rem}
+  .modal .hint{color:var(--muted); font-size:.8rem; margin:0 0 14px}
+  .field{display:flex; flex-direction:column; gap:5px; margin-bottom:11px}
+  .field label{font-size:.76rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:6px; flex-wrap:wrap}
+  .switch{display:flex; align-items:flex-start; gap:9px; font-size:.85rem; cursor:pointer}
+  .switch input{width:18px; height:18px; accent-color:var(--accent); flex:0 0 auto; margin-top:1px}
+  .switch span{flex:1; line-height:1.35}
+  .switch code{font-size:.78em; background:var(--bg-2); border:1px solid var(--border-2); padding:1px 5px; border-radius:5px; white-space:nowrap}
+  .preview{margin-top:10px; border:1px solid var(--border); border-radius:10px; overflow:auto; max-height:230px}
+  .preview table{border-collapse:collapse; width:100%; font-size:.78rem}
+  .preview th,.preview td{text-align:left; padding:6px 8px; border-bottom:1px solid var(--border-2); white-space:nowrap}
+  .preview th{background:var(--bg-2); position:sticky; top:0; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)}
+
+  /* toasts */
+  .toasts{position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:80; display:flex; flex-direction:column; gap:8px; width:min(92vw,420px)}
+  .toast{
+    background:#101827; color:#fff; border-radius:11px; padding:11px 14px; font-size:.84rem;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.6); animation:rise .18s ease-out; border:1px solid rgba(255,255,255,.12)
+  }
+  .toast.ok{background:#0f3d2e}
+  .toast.err{background:#4a1113}
+
+  @media(max-width:720px){
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .toolbar{align-items:stretch}
+    .tabs{width:100%; justify-content:space-between}
+    .tab{flex:1; justify-content:center; padding:8px 6px; font-size:.78rem}
+    .tools{width:100%}
+    .tools input[type="search"]{flex:1 1 100%; min-width:0}
+    .tools select{flex:1 1 auto; min-width:0}
+    .legend{font-size:.72rem; gap:10px}
+    .item{flex-direction:column; gap:9px}
+    .item-actions{justify-content:flex-start; width:100%}
+    .item-actions .btn{padding:6px 9px; font-size:.77rem}
+    .bridge-row .btn{flex:1 1 auto}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">AH</div>
+      <div>
+        <h1>Ministry Action Hub</h1>
+        <div class="sub" id="syncLine">Starting up…</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost sm icon" id="themeBtn" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
+      <button class="btn ghost sm hidden" id="installBtn" type="button">Install</button>
+      <button class="btn ghost sm" id="exportBtn" type="button">Export</button>
+      <button class="btn sm" id="refreshBtn" type="button">↻ Refresh</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden">
+    <span id="bannerText"></span>
+    <span class="spacer"></span>
+    <button class="btn sm" id="bannerBtn" type="button">View</button>
+    <button class="btn ghost sm" id="bannerClose" type="button">✕</button>
+  </div>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-view="Active" role="tab" type="button">Active <span class="pill" id="cActive">0</span></button>
+        <button class="tab" data-view="Reminders" role="tab" type="button">Reminders <span class="pill" id="cReminders">0</span></button>
+        <button class="tab" data-view="History" role="tab" type="button">History <span class="pill" id="cHistory">0</span></button>
+      </div>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search actions…" aria-label="Search actions" />
+        <select id="sortSel" aria-label="Sort">
+          <option value="urgency">Most urgent</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="owner">By owner</option>
+          <option value="title">A → Z</option>
+        </select>
+        <button class="btn sm" id="addBtn" type="button">+ Action</button>
+      </div>
+    </div>
+
+    <div class="legend" id="legend">
+      <span><i class="dot" style="background:var(--fresh)"></i>Fresh &lt; 24h</span>
+      <span><i class="dot" style="background:var(--aging)"></i>Aging 1–2d</span>
+      <span><i class="dot" style="background:var(--overdue)"></i>Overdue &gt; 2d</span>
+      <span><i class="dot" style="background:var(--critical)"></i>Time-critical</span>
+    </div>
+
+    <div class="reminder-strip hidden" id="reminderStrip">
+      <div class="row">
+        <div><strong>Alerts:</strong> <span id="notifStatus">Checking…</span></div>
+        <div class="tools">
+          <button class="btn sm" id="enableNotifBtn" type="button">Enable alerts</button>
+          <button class="btn ghost sm" id="testAlertBtn" type="button">Test</button>
+          <button class="btn danger sm" id="alertNowBtn" type="button">Alert overdue now</button>
+        </div>
+      </div>
+      <p>Anything still <strong>Open</strong> past your overdue threshold or flagged <strong>Time-critical</strong> shows up here.</p>
+    </div>
+
+    <div id="list" class="list"></div>
+    <div class="footnote">
+      <span id="footnote">Ready.</span>
+      <span id="queueInfo"></span>
+    </div>
+  </section>
+
+  <section class="panel slim">
+    <div class="bridge-head">
+      <strong>Google Sheets bridge</strong>
+      <div class="tools">
+        <button class="btn ghost sm" id="importBtn" type="button">Paste from Gemini</button>
+        <button class="btn ghost sm" id="settingsBtn" type="button">Settings</button>
+      </div>
+    </div>
+    <div class="bridge-row">
+      <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" />
+      <button class="btn sm" id="saveUrlBtn" type="button">Connect</button>
+    </div>
+  </section>
+</div>
+
+<!-- ACTION MODAL (add / edit) -->
+<div class="overlay hidden" id="actionOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="actionTitle">
+    <h2 id="actionTitle">New action</h2>
+    <p class="hint" id="actionHint">Saved to Google Sheets when the bridge is connected — otherwise it stays on this device and queues for sync.</p>
+    <form id="actionForm">
+      <div class="field">
+        <label for="fAction">Action</label>
+        <input id="fAction" required placeholder="e.g. Confirm venue booking for Sunday service" autocomplete="off" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fOwner">Owner / area</label>
+          <input id="fOwner" placeholder="Ministry" list="areaList" autocomplete="off" />
+          <datalist id="areaList"></datalist>
+        </div>
+        <div class="field">
+          <label for="fStatus">Status</label>
+          <select id="fStatus">
+            <option value="Open">Open</option>
+            <option value="Done">Done</option>
+            <option value="Cleared">Cleared</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fDate">Date logged</label>
+          <input id="fDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="fTime">Time logged</label>
+          <input id="fTime" type="time" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="fNotes">Notes (optional)</label>
+        <textarea id="fNotes" rows="2" placeholder="Context, links, next step…"></textarea>
+      </div>
+      <label class="switch" style="margin-bottom:14px">
+        <input type="checkbox" id="fCritical" /> Mark as time-critical
+      </label>
+      <div class="modal-actions">
+        <button class="btn ghost sm" type="button" data-close="actionOverlay">Cancel</button>
+        <button class="btn" type="submit" id="actionSubmit">Save action</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="overlay hidden" id="importOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <h2 id="importTitle">Paste from Gemini</h2>
+    <p class="hint">Paste anything Gemini gave you — a bullet list, a markdown table, CSV/TSV copied from Sheets, or a JSON array. I’ll read the columns and turn it into sheet rows.</p>
+    <textarea id="importText" rows="7" placeholder="- Confirm venue booking — Facilities&#10;- Send bulletin to media team | Media | 2026-12-10&#10;or a | Action | Owner | Date | table"></textarea>
+    <div class="tools" style="margin-top:10px; justify-content:flex-end">
+      <button class="btn ghost sm" id="importSampleBtn" type="button">Use sample</button>
+      <button class="btn sm" id="parseBtn" type="button">Parse</button>
+    </div>
+    <div id="importPreview" class="preview hidden"></div>
+    <div class="modal-actions">
+      <button class="btn ghost sm" type="button" data-close="importOverlay">Cancel</button>
+      <button class="btn" id="importPushBtn" type="button" disabled>Add 0 actions</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay hidden" id="settingsOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <p class="hint">Everything is stored on this device. The bridge URL and token are only used to talk to your own Apps Script.</p>
+    <div class="field">
+      <label for="sUrl">Apps Script web app URL</label>
+      <input id="sUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" />
+    </div>
+    <div class="field">
+      <label for="sToken">Shared token (optional)</label>
+      <input id="sToken" type="text" placeholder="leave empty if you didn't set one" spellcheck="false" />
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="sAging">Aging after (hours)</label>
+        <input id="sAging" type="number" min="1" max="168" step="1" />
+      </div>
+      <div class="field">
+        <label for="sOverdue">Overdue after (days)</label>
+        <input id="sOverdue" type="number" min="1" max="60" step="1" />
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="sRefresh">Auto-refresh (minutes, 0 = off)</label>
+        <input id="sRefresh" type="number" min="0" max="240" step="1" />
+      </div>
+      <div class="field">
+        <label for="sAreas">Owner / area list</label>
+        <input id="sAreas" type="text" placeholder="Ministry, Media, Facilities" />
+      </div>
+    </div>
+    <label class="switch" style="margin-bottom:12px">
+      <input type="checkbox" id="sIngest" />
+      <span>Pull the Gemini inbox doc when I refresh <code>?action=ingest</code></span>
+    </label>
+    <div class="tools" style="margin-bottom:12px; flex-wrap:wrap">
+      <button class="btn ghost sm" id="loadDemoBtn" type="button">Load demo data</button>
+      <button class="btn ghost sm" id="importJsonBtn" type="button">Import JSON backup</button>
+      <button class="btn ghost sm" id="flushQueueBtn" type="button">Retry sync queue</button>
+      <button class="btn danger sm" id="clearLocalBtn" type="button">Clear device data</button>
+    </div>
+    <input type="file" id="jsonFile" accept=".json,application/json" class="hidden" />
+    <div class="modal-actions">
+      <button class="btn ghost sm" type="button" data-close="settingsOverlay">Close</button>
+      <button class="btn" id="settingsSaveBtn" type="button">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- storage (sandbox-safe) ---------------- */
+  var store = (function () {
+    try {
+      localStorage.setItem("__probe", "1");
+      localStorage.removeItem("__probe");
+      return localStorage;
+    } catch (e) {
+      var m = new Map();
+      return {
+        getItem: function (k) { return m.has(k) ? m.get(k) : null; },
+        setItem: function (k, v) { m.set(k, String(v)); },
+        removeItem: function (k) { m.delete(k); }
+      };
+    }
+  })();
+
+  var K = {
+    items: "ah_items_v2",
+    cfg: "ah_cfg_v2",
+    critical: "ah_critical_v2",
+    notified: "ah_notified_v2",
+    queue: "ah_queue_v2",
+    theme: "ah_theme_v2",
+    demo: "ah_demo_v2"
+  };
+
+  function readJSON(key, fallback) {
+    try {
+      var raw = store.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { store.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  var DEFAULT_CFG = {
+    url: "",
+    token: "",
+    agingHours: 24,
+    overdueDays: 2,
+    autoRefreshMin: 0,
+    ingestOnRefresh: false,
+    areas: ["Ministry", "Media", "Facilities", "Finance", "Worship", "Youth"]
+  };
+
+  var state = {
+    items: readJSON(K.items, []),
+    cfg: Object.assign({}, DEFAULT_CFG, readJSON(K.cfg, {})),
+    critical: new Set(readJSON(K.critical, [])),
+    notified: readJSON(K.notified, {}),
+    queue: readJSON(K.queue, []),
+    view: "Active",
+    search: "",
+    sort: "urgency",
+    editingKey: null,
+    parsed: [],
+    isDemo: readJSON(K.demo, false),
+    bannerDismissed: false
+  };
+
+  /* ---------------- dom ---------------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    syncLine: $("syncLine"), banner: $("banner"), bannerText: $("bannerText"), bannerBtn: $("bannerBtn"),
+    bannerClose: $("bannerClose"), stats: $("stats"), list: $("list"), footnote: $("footnote"),
+    queueInfo: $("queueInfo"), search: $("search"), sortSel: $("sortSel"), legend: $("legend"),
+    reminderStrip: $("reminderStrip"), notifStatus: $("notifStatus"),
+    enableNotifBtn: $("enableNotifBtn"), testAlertBtn: $("testAlertBtn"), alertNowBtn: $("alertNowBtn"),
+    scriptUrlInput: $("scriptUrlInput"), saveUrlBtn: $("saveUrlBtn"), refreshBtn: $("refreshBtn"),
+    addBtn: $("addBtn"), importBtn: $("importBtn"), settingsBtn: $("settingsBtn"),
+    exportBtn: $("exportBtn"), installBtn: $("installBtn"), themeBtn: $("themeBtn"),
+    toasts: $("toasts"), areaList: $("areaList")
+  };
+
+  /* ---------------- helpers ---------------- */
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg, tone) {
+    var t = document.createElement("div");
+    t.className = "toast" + (tone ? " " + tone : "");
+    t.textContent = msg;
+    el.toasts.appendChild(t);
+    setTimeout(function () {
+      t.style.transition = "opacity .25s ease";
+      t.style.opacity = "0";
+      setTimeout(function () { t.remove(); }, 260);
+    }, 3600);
+  }
+  function saveState() {
+    writeJSON(K.items, state.items);
+    writeJSON(K.cfg, state.cfg);
+    writeJSON(K.critical, Array.from(state.critical));
+    writeJSON(K.notified, state.notified);
+    writeJSON(K.queue, state.queue);
+    writeJSON(K.demo, state.isDemo);
+  }
+
+  /* ---------------- normalise dates ---------------- */
+  function normalizeDate(value) {
+    if (value == null) return "";
+    if (value instanceof Date && !isNaN(value)) return isoDate(value);
+    var s = String(value).trim();
+    if (!s) return "";
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]);
+    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (m) return m[3] + "-" + pad(m[1]) + "-" + pad(m[2]);
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) return isoDate(d);
+    return "";
+  }
+  function normalizeTime(value) {
+    if (value == null) return "";
+    var s = String(value).trim();
+    if (!s) return "";
+    var m = s.match(/^(\d{1,2}):(\d{2})/);
+    if (m) return pad(m[1]) + ":" + m[2];
+    m = s.match(/^(\d{1,2})\s*(am|pm)$/i);
+    if (m) {
+      var h = parseInt(m[1], 10) % 12;
+      if (/pm/i.test(m[2])) h += 12;
+      return pad(h) + ":00";
+    }
+    return "";
+  }
+  function normStatus(value) {
+    var s = String(value || "").trim().toLowerCase();
+    if (!s) return "Open";
+    if (/done|complete|complet|finish|closed|close/.test(s)) return "Done";
+    if (/clear|cancel|drop|archiv|void/.test(s)) return "Cleared";
+    return "Open";
+  }
+  function truthy(v) {
+    var s = String(v == null ? "" : v).trim().toLowerCase();
+    return s === "true" || s === "yes" || s === "y" || s === "1" || s === "critical" || s === "high" || s === "urgent" || s === "time-critical";
+  }
+
+  /* ---------------- item model ---------------- */
+  function normalizeItem(raw, index) {
+    var row = raw.rowNumber != null ? Number(raw.rowNumber) : null;
+    var action = String(raw.action || raw.Action || raw.task || raw.item || raw.title || "").trim();
+    return {
+      key: row != null ? "r" + row : (raw.id ? "i" + raw.id : "k" + index + ":" + action),
+      rowNumber: row != null && !isNaN(row) ? row : null,
+      id: raw.id || null,
+      action: action,
+      ownerArea: String(raw.ownerArea || raw.owner || raw.area || raw.ministry || "Ministry").trim(),
+      dateLogged: normalizeDate(raw.dateLogged || raw.date || ""),
+      timeLogged: normalizeTime(raw.timeLogged || raw.time || ""),
+      status: normStatus(raw.status),
+      notes: String(raw.notes || raw.note || "").trim(),
+      critical: raw.critical === true || truthy(raw.critical) || truthy(raw.priority) || truthy(raw.timeCritical),
+      source: String(raw.source || "").trim().toLowerCase(),
+      pendingSync: !!raw.pendingSync
+    };
+  }
+
+  function parseLoggedDate(item) {
+    if (!item.dateLogged) return null;
+    var t = /^\d{2}:\d{2}$/.test(item.timeLogged) ? item.timeLogged : "00:00";
+    var dt = new Date(item.dateLogged + "T" + t + ":00");
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  function ageHours(item) {
+    var dt = parseLoggedDate(item);
+    if (!dt) return 0;
+    return Math.max(0, (Date.now() - dt.getTime()) / 36e5);
+  }
+  function isCritical(item) {
+    return item.critical || state.critical.has(item.key);
+  }
+  function urgency(item) {
+    var hrs = ageHours(item);
+    if (item.status === "Done") return { level: "done", label: "Done", rank: 90, hours: hrs };
+    if (item.status === "Cleared") return { level: "cleared", label: "Cleared", rank: 91, hours: hrs };
+    if (isCritical(item)) return { level: "critical", label: "Time-critical", rank: 0, hours: hrs };
+    if (hrs > state.cfg.overdueDays * 24) return { level: "overdue", label: Math.floor(hrs / 24) + "d overdue", rank: 1, hours: hrs };
+    if (hrs >= state.cfg.agingHours) return { level: "aging", label: "Aging", rank: 2, hours: hrs };
+    return { level: "fresh", label: "Fresh", rank: 3, hours: hrs };
+  }
+  function ageText(item) {
+    var hrs = ageHours(item);
+    if (!parseLoggedDate(item)) return "no date";
+    if (hrs < 1) return Math.max(1, Math.round(hrs * 60)) + "m old";
+    if (hrs < 48) return Math.floor(hrs) + "h old";
+    return Math.floor(hrs / 24) + "d old";
+  }
+  function needsAttention(item) {
+    if (item.status !== "Open") return false;
+    var u = urgency(item);
+    return u.level === "critical" || u.level === "overdue";
+  }
+
+  /* ---------------- bridge ---------------- */
+  function bridgeUrl() { return (state.cfg.url || "").trim(); }
+  function isConnected() { return /^https?:\/\/.+/.test(bridgeUrl()); }
+  function bridgeGetUrl() {
+    var url = bridgeUrl();
+    var params = [];
+    if (state.cfg.ingestOnRefresh) params.push("action=ingest");
+    if (state.cfg.token) params.push("token=" + encodeURIComponent(state.cfg.token));
+    if (!params.length) return url;
+    return url + (url.indexOf("?") === -1 ? "?" : "&") + params.join("&");
+  }
+
+  function loadItems(silent) {
+    var url = bridgeUrl();
+    if (!url) {
+      el.syncLine.textContent = state.isDemo ? "Demo data — connect your sheet to go live" : "Local only — connect a Google Sheet bridge";
+      setFootnote("Local cache active. Add your Apps Script URL below to sync with Google Sheets.");
+      render();
+      return Promise.resolve();
+    }
+    if (!silent) setFootnote("Syncing from Google Sheets…");
+    return fetch(bridgeGetUrl(), { method: "GET", cache: "no-store" })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.ok && Array.isArray(data.items)) {
+          state.items = data.items.map(normalizeItem);
+          state.isDemo = false;
+          // Sheet rows are now the source of truth for the critical flag,
+          // so drop cached flags that belonged to sheet rows.
+          state.critical = new Set(Array.from(state.critical).filter(function (k) { return k.charAt(0) !== "r"; }));
+          saveState();
+          setFootnote("Synced " + new Date().toLocaleTimeString() + " • " + state.items.length + " rows from sheet" +
+            (data.imported ? " • " + data.imported + " pulled from the Gemini inbox doc" : ""));
+          if (data.imported) toast(data.imported + " action(s) pulled from the inbox doc", "ok");
+          el.syncLine.textContent = "Connected to Google Sheets";
+          render();
+          autoAlert();
+          return flushQueue();
+        }
+        throw new Error((data && (data.error || data.message)) || "Unexpected response from bridge");
+      })
+      .catch(function (err) {
+        setFootnote("Showing cached items — sync failed (" + (err && err.message ? err.message : "offline") + ").");
+        el.syncLine.textContent = "Offline — using this device’s cache";
+        render();
+        autoAlert();
+      });
+  }
+
+  function postBridge(payload) {
+    var url = bridgeUrl();
+    if (!url) return Promise.resolve(false);
+    var body = Object.assign({ token: state.cfg.token || "" }, payload);
+    return fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    }).then(function () { return true; }).catch(function () {
+      state.queue.push({ payload: payload, ts: Date.now() });
+      saveState();
+      renderQueueInfo();
+      return false;
+    });
+  }
+
+  function queuePush(payload) {
+    state.queue.push({ payload: payload, ts: Date.now() });
+    saveState();
+    renderQueueInfo();
+  }
+
+  function flushQueue() {
+    if (!state.queue.length) { renderQueueInfo(); return Promise.resolve(); }
+    var pending = state.queue.slice();
+    state.queue = [];
+    saveState();
+    var chain = Promise.resolve();
+    pending.forEach(function (job) {
+      chain = chain.then(function () { return postBridge(job.payload); });
+    });
+    return chain.then(function () {
+      if (state.queue.length) { renderQueueInfo(); } else { renderQueueInfo(); }
+    });
+  }
+
+  function setFootnote(msg) { el.footnote.textContent = msg; }
+  function renderQueueInfo() {
+    el.queueInfo.textContent = state.queue.length
+      ? state.queue.length + " change(s) waiting to sync"
+      : "";
+  }
+
+  /* ---------------- rendering ---------------- */
+  function visibleItems() {
+    var open = state.items.filter(function (i) { return i.status === "Open"; });
+    var list;
+    if (state.view === "Active") list = open.slice();
+    else if (state.view === "Reminders") list = open.filter(needsAttention);
+    else list = state.items.filter(function (i) { return i.status === "Done" || i.status === "Cleared"; });
+
+    var q = state.search.trim().toLowerCase();
+    if (q) {
+      list = list.filter(function (i) {
+        return (i.action + " " + i.ownerArea + " " + i.notes).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    var sorters = {
+      urgency: function (a, b) {
+        var ua = urgency(a), ub = urgency(b);
+        if (ua.rank !== ub.rank) return ua.rank - ub.rank;
+        return ub.hours - ua.hours;
+      },
+      newest: function (a, b) { return (parseLoggedDate(b) || 0) - (parseLoggedDate(a) || 0); },
+      oldest: function (a, b) { return (parseLoggedDate(a) || 0) - (parseLoggedDate(b) || 0); },
+      owner: function (a, b) { return a.ownerArea.localeCompare(b.ownerArea) || urgency(a).rank - urgency(b).rank; },
+      title: function (a, b) { return a.action.localeCompare(b.action); }
+    };
+    return list.sort(sorters[state.sort] || sorters.urgency);
+  }
+
+  function renderStats() {
+    var open = state.items.filter(function (i) { return i.status === "Open"; });
+    var counts = { open: open.length, critical: 0, overdue: 0, aging: 0, fresh: 0, closed: 0 };
+    open.forEach(function (i) {
+      var u = urgency(i).level;
+      if (u === "critical") counts.critical++;
+      else if (u === "overdue") counts.overdue++;
+      else if (u === "aging") counts.aging++;
+      else counts.fresh++;
+    });
+    state.items.forEach(function (i) { if (i.status !== "Open") counts.closed++; });
+
+    var tiles = [
+      { l: "Open", n: counts.open, tone: "" },
+      { l: "Critical", n: counts.critical, tone: "critical", view: "Reminders" },
+      { l: "Overdue", n: counts.overdue, tone: "overdue", view: "Reminders" },
+      { l: "Aging", n: counts.aging, tone: "aging" },
+      { l: "Fresh", n: counts.fresh, tone: "fresh" },
+      { l: "Closed", n: counts.closed, tone: "done", view: "History" }
+    ];
+    el.stats.innerHTML = tiles.map(function (t) {
+      return '<div class="stat' + (t.view ? " clickable" : "") + '" data-tone="' + t.tone + '"' +
+        (t.view ? ' data-view="' + t.view + '"' : "") + ' role="button" tabindex="' + (t.view ? 0 : -1) + '">' +
+        '<div class="n">' + t.n + "</div><div class=\"l\">" + t.l + "</div></div>";
+    }).join("");
+
+    $("cActive").textContent = open.length;
+    $("cReminders").textContent = open.filter(needsAttention).length;
+    $("cHistory").textContent = counts.closed;
+  }
+
+  function itemHTML(item) {
+    var u = urgency(item);
+    var badgeClass = item.status === "Open" ? u.level : item.status;
+    var badgeText = item.status === "Open"
+      ? (u.level === "critical" ? "★ Time-critical" : u.label) : item.status;
+    var meta = [];
+    if (item.ownerArea) meta.push("<span>" + esc(item.ownerArea) + "</span>");
+    if (item.dateLogged) meta.push("<span>" + esc(item.dateLogged) + (item.timeLogged ? " · " + esc(item.timeLogged) : "") + "</span>");
+    meta.push("<span>" + (item.status === "Open" ? ageText(item) : "logged " + esc(item.dateLogged || "—")) + "</span>");
+    if (item.source && item.source !== "app") meta.push('<span class="src">via ' + esc(item.source) + "</span>");
+    if (item.pendingSync) meta.push('<span class="pending">• unsynced</span>');
+
+    var actions = "";
+    if (item.status === "Open") {
+      actions =
+        '<button class="btn ' + (isCritical(item) ? "danger" : "ghost") + ' sm" data-act="critical" data-key="' + esc(item.key) + '">' +
+        (isCritical(item) ? "★ Critical" : "☆ Critical") + "</button>" +
+        '<button class="btn sm" data-act="done" data-key="' + esc(item.key) + '">✓ Done</button>' +
+        '<button class="btn ghost sm" data-act="cleared" data-key="' + esc(item.key) + '">Clear</button>' +
+        '<button class="btn ghost sm" data-act="edit" data-key="' + esc(item.key) + '">Edit</button>';
+    } else {
+      actions =
+        '<button class="btn ghost sm" data-act="open" data-key="' + esc(item.key) + '">Reopen</button>' +
+        '<button class="btn ghost sm" data-act="edit" data-key="' + esc(item.key) + '">Edit</button>';
+    }
+
+    return '<div class="item urgency-' + u.level + '">' +
+      '<div class="item-main">' +
+      '<div class="action-title">' + esc(item.action || "(no description)") + "</div>" +
+      '<div class="meta"><span class="badge ' + badgeClass + '">' + esc(badgeText) + "</span>" + meta.join("") + "</div>" +
+      (item.notes ? '<div class="notes">' + esc(item.notes) + "</div>" : "") +
+      "</div>" +
+      '<div class="item-actions">' + actions + "</div>" +
+      "</div>";
+  }
+
+  var EMPTY = {
+    Active: ["🗂", "No open actions. Add one, or connect your sheet and hit Refresh."],
+    Reminders: ["✅", "Nothing past the overdue threshold and nothing time-critical. All clear."],
+    History: ["🕘", "Nothing closed yet. Done and cleared items land here."]
+  };
+
+  function render() {
+    renderStats();
+    var items = visibleItems();
+    var emptyMsg = EMPTY[state.view];
+
+    if (!items.length) {
+      el.list.innerHTML = '<div class="empty"><span class="big">' + emptyMsg[0] + "</span>" + esc(emptyMsg[1]) + "</div>";
+    } else {
+      el.list.innerHTML = items.map(itemHTML).join("");
+    }
+
+    document.querySelectorAll(".tab").forEach(function (t) {
+      t.classList.toggle("active", t.dataset.view === state.view);
+    });
+    el.reminderStrip.classList.toggle("hidden", state.view !== "Reminders");
+    el.legend.classList.toggle("hidden", state.view === "History");
+    renderBanner();
+    renderQueueInfo();
+    updateNotifUI();
+  }
+
+  function renderBanner() {
+    var attention = state.items.filter(needsAttention);
+    var demo = state.isDemo && !bridgeUrl() && !state.bannerDismissed;
+
+    if (state.isDemo && !bridgeUrl()) {
+      el.banner.className = "banner info" + (state.bannerDismissed ? " hidden" : "");
+      el.bannerText.textContent = "Demo data loaded. Connect your Apps Script URL below to read from your real sheet.";
+      el.bannerBtn.textContent = "Open settings";
+      el.bannerBtn.dataset.mode = "settings";
+      el.bannerClose.classList.remove("hidden");
+      return;
+    }
+    if (attention.length && !demo) {
+      el.banner.className = "banner";
+      el.bannerText.textContent = attention.length + " action(s) overdue or time-critical need attention.";
+      el.bannerBtn.textContent = "View reminders";
+      el.bannerBtn.dataset.mode = "reminders";
+      el.bannerClose.classList.remove("hidden");
+      if (state.bannerDismissed) el.banner.classList.add("hidden");
+      return;
+    }
+    el.banner.className = "banner hidden";
+  }
+
+  /* ---------------- item actions ---------------- */
+  function findByKey(key) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].key === key) return state.items[i];
+    return null;
+  }
+
+  function setStatus(item, status) {
+    item.status = status;
+    if (status !== "Open") state.critical.delete(item.key);
+    if (status !== "Open") item.critical = false;
+    saveState();
+    render();
+    var payload = { mode: "updateStatus", rowNumber: item.rowNumber, action: item.action, status: status };
+    if (isConnected() && item.rowNumber != null) {
+      postBridge(payload).then(function (ok) {
+        if (ok) toast("“" + truncate(item.action) + "” → " + status, "ok");
+        else toast("Saved on device — will retry when back online");
+      });
+    } else {
+      toast("“" + truncate(item.action) + "” → " + status + " (device only)");
+    }
+  }
+
+  function toggleCritical(item) {
+    var next = !isCritical(item);
+    item.critical = next;
+    if (next) state.critical.add(item.key); else state.critical.delete(item.key);
+    saveState();
+    render();
+    if (isConnected() && item.rowNumber != null) {
+      postBridge({ mode: "setCritical", rowNumber: item.rowNumber, action: item.action, critical: next });
+    }
+    toast(next ? "Marked time-critical" : "Removed critical flag");
+  }
+
+  function truncate(s) { s = String(s || ""); return s.length > 34 ? s.slice(0, 33) + "…" : s; }
+
+  /* ---------------- add / edit ---------------- */
+  var form = {
+    overlay: $("actionOverlay"), title: $("actionTitle"), hint: $("actionHint"),
+    action: $("fAction"), owner: $("fOwner"), status: $("fStatus"), date: $("fDate"),
+    time: $("fTime"), notes: $("fNotes"), critical: $("fCritical"), submit: $("actionSubmit")
+  };
+
+  function openActionModal(item) {
+    state.editingKey = item ? item.key : null;
+    form.title.textContent = item ? "Edit action" : "New action";
+    form.submit.textContent = item ? "Save changes" : "Add action";
+    form.action.value = item ? item.action : "";
+    form.owner.value = item ? item.ownerArea : (state.cfg.areas[0] || "Ministry");
+    form.status.value = item ? item.status : "Open";
+    var now = new Date();
+    form.date.value = item ? item.dateLogged : isoDate(now);
+    form.time.value = item ? (item.timeLogged || pad(now.getHours()) + ":" + pad(now.getMinutes())) : pad(now.getHours()) + ":" + pad(now.getMinutes());
+    form.notes.value = item ? item.notes : "";
+    form.critical.checked = item ? isCritical(item) : false;
+    form.hint.textContent = isConnected()
+      ? "Saves straight to your Google Sheet, then re-syncs."
+      : "No bridge yet — this stays on this device and queues for sync once you connect.";
+    el.areaList.innerHTML = state.cfg.areas.map(function (a) { return "<option value=\"" + esc(a) + "\"></option>"; }).join("");
+    showModal("actionOverlay");
+    setTimeout(function () { form.action.focus(); }, 60);
+  }
+
+  function submitAction(e) {
+    e.preventDefault();
+    var action = form.action.value.trim();
+    if (!action) return;
+    var payloadBase = {
+      action: action,
+      ownerArea: form.owner.value.trim() || "Ministry",
+      dateLogged: form.date.value || isoDate(new Date()),
+      timeLogged: form.time.value || pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()),
+      status: form.status.value,
+      notes: form.notes.value.trim(),
+      critical: form.critical.checked
+    };
+
+    if (state.editingKey) {
+      var item = findByKey(state.editingKey);
+      if (item) {
+        Object.assign(item, payloadBase);
+        if (payloadBase.critical) state.critical.add(item.key); else state.critical.delete(item.key);
+        saveState();
+        render();
+        if (isConnected() && item.rowNumber != null) {
+          postBridge({ mode: "updateItem", rowNumber: item.rowNumber, fields: payloadBase });
+          setTimeout(function () { loadItems(true); }, 900);
+        }
+        toast("Action updated", "ok");
+      }
+    } else {
+      var fresh = normalizeItem(Object.assign({}, payloadBase, { pendingSync: isConnected() }));
+      state.items.unshift(fresh);
+      if (payloadBase.critical) state.critical.add(fresh.key);
+      state.isDemo = false;
+      saveState();
+      render();
+      if (isConnected()) {
+        postBridge({ mode: "addActions", items: [withCriticalFlag(payloadBase)] }).then(function (ok) {
+          if (ok) { setTimeout(function () { loadItems(true); }, 900); toast("Pushed to Google Sheets", "ok"); }
+          else toast("Saved on device — will retry sync");
+        });
+      } else {
+        toast("Saved on this device");
+      }
+    }
+    hideModal("actionOverlay");
+  }
+
+  function withCriticalFlag(o) {
+    return {
+      action: o.action, ownerArea: o.ownerArea, dateLogged: o.dateLogged,
+      timeLogged: o.timeLogged, status: o.status, notes: o.notes, critical: !!o.critical
+    };
+  }
+
+  /* ---------------- paste from gemini ---------------- */
+  var imp = {
+    overlay: $("importOverlay"), text: $("importText"), preview: $("importPreview"),
+    parseBtn: $("parseBtn"), pushBtn: $("importPushBtn"), sample: $("importSampleBtn")
+  };
+
+  var HEADER_HINTS = {
+    action: /^(action|actions|task|tasks|item|items|description|to ?do|next step|what)$/i,
+    ownerArea: /(owner|area|ministry|assignee|team|department|responsible|who|lead)/i,
+    dateLogged: /^date|logged/i,
+    timeLogged: /^time/i,
+    status: /status|state|progress/i,
+    notes: /note|remark|comment|detail|context/i,
+    critical: /critical|priority|urgent|flag|importance/i
+  };
+
+  function splitCSVLine(line) {
+    var out = [], cur = "", inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (c === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if ((c === "," || c === "\t") && !inQ) { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(function (s) { return s.trim(); });
+  }
+
+  function mapHeaderRow(cells) {
+    var map = {};
+    cells.forEach(function (cell, idx) {
+      var c = String(cell || "").trim().replace(/[*_`]/g, "");
+      Object.keys(HEADER_HINTS).forEach(function (field) {
+        if (map[field] == null && HEADER_HINTS[field].test(c)) map[field] = idx;
+      });
+    });
+    return map;
+  }
+
+  function rowsFromMatrix(matrix, label) {
+    matrix = matrix.filter(function (r) {
+      return r.some(function (c) { return String(c || "").trim() !== ""; });
+    });
+    if (!matrix.length) return { rows: [], label: label };
+    var map = mapHeaderRow(matrix[0]);
+    var hasHeader = Object.keys(map).length >= 2 || (map.action != null && matrix.length > 1);
+    if (!hasHeader) {
+      map = { action: 0, ownerArea: 1, dateLogged: 2, timeLogged: 3, status: 4, notes: 5, critical: 6 };
+    }
+    var body = hasHeader ? matrix.slice(1) : matrix;
+    var rows = body.map(function (cells) {
+      var row = {
+        action: map.action != null ? cells[map.action] : cells[0],
+        ownerArea: map.ownerArea != null ? cells[map.ownerArea] : "",
+        dateLogged: map.dateLogged != null ? cells[map.dateLogged] : "",
+        timeLogged: map.timeLogged != null ? cells[map.timeLogged] : "",
+        status: map.status != null ? cells[map.status] : "",
+        notes: map.notes != null ? cells[map.notes] : "",
+        critical: map.critical != null ? cells[map.critical] : ""
+      };
+      return finalizeParsedRow(row);
+    }).filter(function (r) { return r.action; });
+    return { rows: rows, label: label };
+  }
+
+  // Accepts our own field names plus the many shapes Gemini tends to produce.
+  function pick(obj, names) {
+    for (var i = 0; i < names.length; i++) {
+      var v = obj[names[i]];
+      if (v != null && String(v).trim() !== "") return v;
+    }
+    return "";
+  }
+
+  function looseRow(obj) {
+    if (typeof obj === "string") return { action: obj };
+    return {
+      action: pick(obj, ["action", "task", "item", "title", "description", "text", "todo", "to_do", "what"]),
+      ownerArea: pick(obj, ["ownerArea", "owner", "area", "ministry", "assignee", "team", "department", "who"]),
+      dateLogged: pick(obj, ["dateLogged", "date", "logged", "loggedOn", "due"]),
+      timeLogged: pick(obj, ["timeLogged", "time", "at"]),
+      status: pick(obj, ["status", "state", "progress"]),
+      notes: pick(obj, ["notes", "note", "remarks", "comment", "context", "detail"]),
+      critical: pick(obj, ["critical", "priority", "urgent", "importance", "flag"])
+    };
+  }
+
+  function stripMd(s) {
+    return String(s == null ? "" : s)
+      .replace(/\*\*|__|`/g, "")
+      .replace(/^[*\-•\s]+/, "")
+      .replace(/^\d+[.)]\s+/, "")
+      .trim();
+  }
+
+  function looksLikeDate(s) {
+    s = String(s || "").trim();
+    if (!s) return false;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) return true;
+    if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}$/.test(s)) return true;
+    if (/^\d{1,2}\s*(am|pm)$/i.test(s)) return false;
+    return !isNaN(new Date(s).getTime()) && /[a-z]/i.test(s) && /\d/.test(s);
+  }
+  function looksLikeTime(s) { return /^\d{1,2}:\d{2}/.test(String(s || "").trim()); }
+
+  // "Send notes | Ministry | 2026-12-11 | critical" → structured row
+  function splitInline(line) {
+    var s = stripMd(line).replace(/^\d+[.)]\s+/, "").trim();
+    var parts = s.split(/\s+\|\s+|\s+—\s+|\s+–\s+|\s+::\s+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (parts.length < 2) return { action: s };
+
+    var action = parts[0];
+    var out = { action: action, ownerArea: "", dateLogged: "", timeLogged: "", notes: "", critical: "" };
+    var rest = [];
+    parts.slice(1).forEach(function (p) {
+      if (!out.dateLogged && looksLikeDate(p)) { out.dateLogged = p; return; }
+      if (!out.timeLogged && looksLikeTime(p)) { out.timeLogged = p; return; }
+      if (/^(critical|urgent|high|asap|p1)$/i.test(p)) { out.critical = p; return; }
+      if (!out.ownerArea && p.split(/\s+/).length <= 3 && /^[A-Za-z][\w &\/'\-]{0,34}$/.test(p)) { out.ownerArea = p; return; }
+      rest.push(p);
+    });
+    if (!out.ownerArea && !out.dateLogged && !out.timeLogged && !out.critical && rest.length) {
+      return { action: s }; // nothing recognisable — keep the whole line as the action
+    }
+    out.notes = rest.join(" · ");
+    return out;
+  }
+
+  function finalizeParsedRow(input) {
+    var row = looseRow(input);
+    var rawAction = stripMd(row.action);
+    var owner = stripMd(row.ownerArea);
+    var date = normalizeDate(stripMd(row.dateLogged));
+    var time = normalizeTime(stripMd(row.timeLogged));
+    var notes = stripMd(row.notes);
+    var critical = truthy(stripMd(row.critical));
+    var today = isoDate(new Date());
+
+    // inline "Action | Owner | Date" shorthand (mostly from bullet lists)
+    if (!owner && !date && !time && !notes && /\s\|\s|\s—\s|\s–\s/.test(rawAction)) {
+      var split = splitInline(rawAction);
+      rawAction = split.action;
+      owner = split.ownerArea || owner;
+      date = normalizeDate(split.dateLogged) || date;
+      time = normalizeTime(split.timeLogged) || time;
+      notes = split.notes || notes;
+      critical = critical || truthy(split.critical);
+    }
+
+    var action = String(rawAction || "").trim();
+    return {
+      action: action.slice(0, 500),
+      ownerArea: owner || "Ministry",
+      dateLogged: date || today,
+      timeLogged: time,
+      status: normStatus(stripMd(row.status)),
+      notes: notes,
+      critical: critical || /\b(critical|urgent|asap|time-critical)\b/i.test(action)
+    };
+  }
+
+  function parsePastedText(raw) {
+    var text = String(raw || "").trim();
+    if (!text) return { rows: [], label: "empty" };
+
+    if (/^[\[{]/.test(text)) {
+      try {
+        var j = JSON.parse(text);
+        var arr = Array.isArray(j) ? j : (j.items || j.actions || j.rows || j.data || null);
+        if (Array.isArray(arr)) {
+          return { rows: arr.map(function (o) { return finalizeParsedRow(typeof o === "string" ? { action: o } : o); }).filter(function (r) { return r.action; }), label: "JSON" };
+        }
+      } catch (e) { /* fall through */ }
+    }
+
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
+
+    var tableLines = lines.filter(function (l) { return l.trim().charAt(0) === "|"; });
+    if (tableLines.length >= 2) {
+      var matrix = tableLines.map(function (l) {
+        return l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return c.trim(); });
+      }).filter(function (cells) { return !cells.every(function (c) { return /^:?-{2,}:?$/.test(c); }); });
+      return rowsFromMatrix(matrix, "markdown table");
+    }
+
+    var hasTabs = lines.some(function (l) { return l.indexOf("\t") !== -1; });
+    var hasCommas = lines.filter(function (l) { return l.split(",").length > 1; }).length >= Math.max(2, Math.ceil(lines.length * 0.6));
+    if (hasTabs || hasCommas) {
+      var grid = lines.map(splitCSVLine);
+      return rowsFromMatrix(grid, hasTabs ? "TSV" : "CSV");
+    }
+
+    var bullets = lines.filter(function (l) { return /^\s*([-*•]|\d+[.)])\s+/.test(l); });
+    var source = bullets.length ? bullets : lines;
+    var rows = source.map(function (l) {
+      return finalizeParsedRow({ action: l });
+    }).filter(function (r) { return r.action && !/^(here|sure|certainly|below|the following)/i.test(r.action); });
+    return { rows: rows, label: bullets.length ? "bullet list" : "plain lines" };
+  }
+
+  function renderParsed(result) {
+    state.parsed = result.rows;
+    if (!result.rows.length) {
+      imp.preview.classList.remove("hidden");
+      imp.preview.innerHTML = '<div class="empty" style="padding:18px">Couldn’t find any actions in that text. Try a bullet list, a table, or CSV.</div>';
+      imp.pushBtn.disabled = true;
+      imp.pushBtn.textContent = "Add 0 actions";
+      return;
+    }
+    var head = "<tr><th>#</th><th>Action</th><th>Owner</th><th>Date</th><th>Status</th><th>Critical</th></tr>";
+    var body = result.rows.map(function (r, i) {
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.action) + "</td><td>" + esc(r.ownerArea) + "</td><td>" +
+        esc(r.dateLogged || "—") + "</td><td>" + esc(r.status) + "</td><td>" + (r.critical ? "★" : "") + "</td></tr>";
+    }).join("");
+    imp.preview.classList.remove("hidden");
+    imp.preview.innerHTML = "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+    imp.pushBtn.disabled = false;
+    imp.pushBtn.textContent = "Add " + result.rows.length + " action" + (result.rows.length === 1 ? "" : "s");
+    toast("Parsed " + result.rows.length + " row(s) from " + result.label + " — review, then add");
+  }
+
+  function pushParsed() {
+    var rows = state.parsed.slice();
+    if (!rows.length) return;
+    rows.forEach(function (r) {
+      var item = normalizeItem(Object.assign({}, r, { pendingSync: isConnected() }));
+      state.items.unshift(item);
+      if (r.critical) state.critical.add(item.key);
+    });
+    state.isDemo = false;
+    saveState();
+    render();
+    hideModal("importOverlay");
+
+    if (isConnected()) {
+      postBridge({ mode: "addActions", items: rows.map(withCriticalFlag) }).then(function (ok) {
+        if (ok) {
+          toast("Pushed " + rows.length + " action(s) to Google Sheets", "ok");
+          setTimeout(function () { loadItems(true); }, 1200);
+        } else {
+          toast("Saved on device — will sync when the bridge is reachable");
+        }
+      });
+    } else {
+      toast(rows.length + " action(s) added on this device (no bridge connected)");
+    }
+    state.parsed = [];
+    imp.text.value = "";
+    imp.preview.classList.add("hidden");
+    imp.pushBtn.disabled = true;
+    imp.pushBtn.textContent = "Add 0 actions";
+  }
+
+  var SAMPLE = [
+    "Action\tOwner\tDate\tStatus\tPriority",
+    "Confirm venue booking for Sunday service\tFacilities\t" + isoDate(new Date(Date.now() - 3 * 864e5)) + "\tOpen\tHigh",
+    "Send bulletin to media team\tMedia\t" + isoDate(new Date(Date.now() - 30 * 36e5)) + "\tOpen\t",
+    "Reconcile October offerings\tFinance\t" + isoDate(new Date()) + "\tOpen\t",
+    "Schedule sound-check rehearsal\tWorship\t" + isoDate(new Date(Date.now() - 8 * 36e5)) + "\tDone\t"
+  ].join("\n");
+
+  /* ---------------- notifications ---------------- */
+  function notifSupported() { return typeof window !== "undefined" && "Notification" in window; }
+
+  function updateNotifUI() {
+    if (!notifSupported()) {
+      el.notifStatus.textContent = "not supported in this browser";
+      el.enableNotifBtn.classList.add("hidden");
+      return;
+    }
+    var p = Notification.permission;
+    el.notifStatus.textContent = p === "granted" ? "on for this device" : p === "denied" ? "blocked in browser settings" : "not enabled yet";
+    el.enableNotifBtn.classList.toggle("hidden", p === "granted");
+  }
+
+  function sendNotification(title, body) {
+    if (!notifSupported() || Notification.permission !== "granted") return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg && reg.showNotification) {
+              reg.showNotification(title, { body: body, tag: "action-hub", renotify: true });
+              resolve(true);
+            } else {
+              new Notification(title, { body: body });
+              resolve(true);
+            }
+          }).catch(function () {
+            try { new Notification(title, { body: body }); resolve(true); } catch (e) { resolve(false); }
+          });
+        } else {
+          new Notification(title, { body: body });
+          resolve(true);
+        }
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  function autoAlert() {
+    if (!notifSupported() || Notification.permission !== "granted") return;
+    var attention = state.items.filter(needsAttention);
+    if (!attention.length) return;
+    var today = isoDate(new Date());
+    var fresh = attention.filter(function (i) { return state.notified[i.key] !== today; });
+    if (!fresh.length) return;
+    fresh.forEach(function (i) { state.notified[i.key] = today; });
+    saveState();
+    var names = fresh.slice(0, 3).map(function (i) { return i.action; }).join(" • ");
+    sendNotification("Action Hub: " + fresh.length + " need attention", names);
+  }
+
+  /* ---------------- export / import ---------------- */
+  function download(filename, content, mime) {
+    try {
+      var blob = new Blob([content], { type: mime || "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function toCSV(items) {
+    var cols = ["action", "ownerArea", "dateLogged", "timeLogged", "status", "notes", "critical"];
+    var esc2 = function (v) {
+      var s = String(v == null ? "" : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return [cols.join(",")].concat(items.map(function (i) {
+      return cols.map(function (c) { return esc2(c === "critical" ? (isCritical(i) ? "TRUE" : "") : i[c]); }).join(",");
+    })).join("\n");
+  }
+
+  function exportData() {
+    var stamp = isoDate(new Date());
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      source: bridgeUrl() || "local",
+      settings: { agingHours: state.cfg.agingHours, overdueDays: state.cfg.overdueDays },
+      items: state.items.map(function (i) {
+        return {
+          rowNumber: i.rowNumber, action: i.action, ownerArea: i.ownerArea, dateLogged: i.dateLogged,
+          timeLogged: i.timeLogged, status: i.status, notes: i.notes, critical: isCritical(i)
+        };
+      })
+    };
+    var ok = download("action-hub-" + stamp + ".json", JSON.stringify(payload, null, 2), "application/json");
+    toast(ok ? "Backup downloaded (JSON)" : "Download blocked — use Add → Paste, or run the app outside the preview");
+    return payload;
+  }
+
+  function exportCSV() {
+    if (!state.items.length) { toast("Nothing to export yet"); return; }
+    var ok = download("action-hub-" + isoDate(new Date()) + ".csv", toCSV(state.items), "text/csv");
+    toast(ok ? "CSV downloaded" : "Download blocked in this preview");
+  }
+
+  function importJSONFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        var arr = Array.isArray(data) ? data : (data.items || []);
+        if (!Array.isArray(arr)) throw new Error("no items array");
+        arr.forEach(function (raw) {
+          var item = normalizeItem(raw, state.items.length);
+          if (!findByKey(item.key) || item.rowNumber == null) {
+            if (item.rowNumber != null && findByKey(item.key)) return;
+            state.items.push(item);
+          }
+          if (raw.critical) state.critical.add(item.key);
+        });
+        saveState(); render();
+        toast("Imported " + arr.length + " item(s)", "ok");
+      } catch (e) {
+        toast("Couldn't read that file: " + e.message, "err");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------------- demo data ---------------- */
+  function demoSeed() {
+    var now = new Date();
+    function stamp(daysAgo, hoursAgo) {
+      var d = new Date(now.getTime() - daysAgo * 864e5 - (hoursAgo || 0) * 36e5);
+      return { dateLogged: isoDate(d), timeLogged: pad(d.getHours()) + ":" + pad(d.getMinutes()) };
+    }
+    var rows = [
+      Object.assign({ action: "Confirm venue booking for Sunday service", ownerArea: "Facilities", status: "Open", notes: "Landlord needs the deposit receipt by Friday.", critical: false }, stamp(3, 2)),
+      Object.assign({ action: "Send December bulletin to media team", ownerArea: "Media", status: "Open", notes: "", critical: false }, stamp(1, 6)),
+      Object.assign({ action: "Reconcile October offerings against bank statement", ownerArea: "Finance", status: "Open", notes: "Two transfers unaccounted for.", critical: true }, stamp(0, 2)),
+      Object.assign({ action: "Schedule sound-check rehearsal", ownerArea: "Worship", status: "Open", notes: "", critical: false }, stamp(0, 5)),
+      Object.assign({ action: "Book transport for youth outreach", ownerArea: "Youth", status: "Open", notes: "", critical: false }, stamp(2, 1)),
+      Object.assign({ action: "Update volunteer rota for January", ownerArea: "Ministry", status: "Done", notes: "", critical: false }, stamp(2, 8)),
+      Object.assign({ action: "Cancel duplicate printer order", ownerArea: "Facilities", status: "Cleared", notes: "", critical: false }, stamp(5, 0))
+    ];
+    state.items = rows.map(normalizeItem);
+    state.isDemo = true;
+    state.bannerDismissed = false;
+    saveState();
+    render();
+  }
+
+  /* ---------------- modals ---------------- */
+  function showModal(id) { $(id).classList.remove("hidden"); document.body.style.overflow = "hidden"; }
+  function hideModal(id) { $(id).classList.add("hidden"); document.body.style.overflow = ""; }
+
+  function openSettings() {
+    $("sUrl").value = state.cfg.url || "";
+    $("sToken").value = state.cfg.token || "";
+    $("sAging").value = state.cfg.agingHours;
+    $("sOverdue").value = state.cfg.overdueDays;
+    $("sRefresh").value = state.cfg.autoRefreshMin;
+    $("sAreas").value = state.cfg.areas.join(", ");
+    $("sIngest").checked = !!state.cfg.ingestOnRefresh;
+    showModal("settingsOverlay");
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener("click", function (e) {
+    var closer = e.target.closest("[data-close]");
+    if (closer) { hideModal(closer.dataset.close); return; }
+    if (e.target.classList && e.target.classList.contains("overlay")) { hideModal(e.target.id); return; }
+
+    var btn = e.target.closest("[data-act]");
+    if (btn) {
+      var item = findByKey(btn.dataset.key);
+      if (!item) return;
+      var act = btn.dataset.act;
+      if (act === "done") setStatus(item, "Done");
+      else if (act === "cleared") setStatus(item, "Cleared");
+      else if (act === "open") setStatus(item, "Open");
+      else if (act === "critical") toggleCritical(item);
+      else if (act === "edit") openActionModal(item);
+      return;
+    }
+
+    var stat = e.target.closest(".stat[data-view]");
+    if (stat) { state.view = stat.dataset.view; render(); return; }
+  });
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      state.view = tab.dataset.view;
+      render();
+    });
+  });
+
+  el.search.addEventListener("input", function () { state.search = el.search.value; render(); });
+  el.sortSel.addEventListener("change", function () { state.sort = el.sortSel.value; render(); });
+  el.addBtn.addEventListener("click", function () { openActionModal(null); });
+  $("actionForm").addEventListener("submit", submitAction);
+
+  el.refreshBtn.addEventListener("click", function () {
+    loadItems(false).then(function () { toast("Refreshed"); });
+  });
+
+  el.saveUrlBtn.addEventListener("click", function () {
+    var url = el.scriptUrlInput.value.trim();
+    state.cfg.url = url;
+    saveState();
+    if (!url) { setFootnote("Bridge URL cleared — working from device cache."); render(); return; }
+    toast("Connecting…");
+    loadItems(false);
+  });
+
+  el.importBtn.addEventListener("click", function () {
+    showModal("importOverlay");
+    setTimeout(function () { imp.text.focus(); }, 60);
+  });
+  imp.sample.addEventListener("click", function () { imp.text.value = SAMPLE; });
+  imp.parseBtn.addEventListener("click", function () { renderParsed(parsePastedText(imp.text.value)); });
+  imp.pushBtn.addEventListener("click", pushParsed);
+
+  el.settingsBtn.addEventListener("click", openSettings);
+  $("settingsSaveBtn").addEventListener("click", function () {
+    state.cfg.url = $("sUrl").value.trim();
+    state.cfg.token = $("sToken").value.trim();
+    state.cfg.agingHours = Math.max(1, Number($("sAging").value) || 24);
+    state.cfg.overdueDays = Math.max(1, Number($("sOverdue").value) || 2);
+    state.cfg.autoRefreshMin = Math.max(0, Number($("sRefresh").value) || 0);
+    state.cfg.ingestOnRefresh = $("sIngest").checked;
+    state.cfg.areas = $("sAreas").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    el.scriptUrlInput.value = state.cfg.url;
+    saveState();
+    hideModal("settingsOverlay");
+    setupAutoRefresh();
+    toast("Settings saved", "ok");
+    loadItems(false);
+  });
+
+  $("loadDemoBtn").addEventListener("click", function () {
+    demoSeed(); hideModal("settingsOverlay"); toast("Demo data loaded");
+  });
+  $("clearLocalBtn").addEventListener("click", function () {
+    if (!confirm("Clear items, settings and cached rows on this device? Your Google Sheet is untouched.")) return;
+    state.items = []; state.critical.clear(); state.notified = {}; state.queue = []; state.isDemo = false;
+    state.cfg = Object.assign({}, DEFAULT_CFG);
+    saveState(); el.scriptUrlInput.value = ""; render(); hideModal("settingsOverlay");
+    toast("Device data cleared");
+  });
+  $("flushQueueBtn").addEventListener("click", function () {
+    if (!state.queue.length) { toast("Nothing queued"); return; }
+    flushQueue().then(function () { toast("Retried " + state.queue.length + " pending change(s)"); loadItems(true); });
+  });
+  $("importJsonBtn").addEventListener("click", function () { $("jsonFile").click(); });
+  $("jsonFile").addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) importJSONFile(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  el.exportBtn.addEventListener("click", function () {
+    if (document.querySelector("#exportMenu")) return;
+    var menu = document.createElement("div");
+    menu.id = "exportMenu";
+    menu.className = "overlay";
+    menu.style.background = "transparent";
+    menu.innerHTML = '<div class="modal" style="max-width:320px;margin:auto"><h2>Export</h2>' +
+      '<p class="hint">Backups land in your downloads folder.</p>' +
+      '<div class="tools" style="flex-direction:column;align-items:stretch">' +
+      '<button class="btn ghost sm" data-x="json">Download JSON backup</button>' +
+      '<button class="btn ghost sm" data-x="csv">Download CSV</button>' +
+      '<button class="btn ghost sm" data-x="close">Close</button></div></div>';
+    document.body.appendChild(menu);
+    menu.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-x]");
+      if (!b) { if (ev.target === menu) menu.remove(); return; }
+      if (b.dataset.x === "json") exportData();
+      else if (b.dataset.x === "csv") exportCSV();
+      menu.remove();
+    });
+  });
+
+  el.enableNotifBtn.addEventListener("click", function () {
+    if (!notifSupported()) { toast("This browser can't show notifications", "err"); return; }
+    Notification.requestPermission().then(function (p) {
+      updateNotifUI();
+      if (p === "granted") { toast("Alerts enabled", "ok"); autoAlert(); }
+      else toast("Permission not granted — check browser settings", "err");
+    });
+  });
+
+  el.testAlertBtn.addEventListener("click", function () {
+    sendNotification("Action Hub — test alert", "Device alerts are working.").then(function (ok) {
+      toast(ok ? "Test alert sent" : "Enable alerts first", ok ? "ok" : "err");
+    });
+  });
+
+  el.alertNowBtn.addEventListener("click", function () {
+    var attention = state.items.filter(needsAttention);
+    if (!attention.length) { toast("Nothing overdue or critical right now"); return; }
+    sendNotification("Overdue / critical actions (" + attention.length + ")",
+      attention.map(function (i) { return i.action; }).slice(0, 4).join(" | ")).then(function (ok) {
+        toast(ok ? "Alert sent for " + attention.length + " item(s)" : "Enable alerts first", ok ? "ok" : "err");
+      });
+  });
+
+  el.bannerBtn.addEventListener("click", function () {
+    if (el.bannerBtn.dataset.mode === "settings") openSettings();
+    else { state.view = "Reminders"; state.bannerDismissed = false; render(); }
+  });
+  el.bannerClose.addEventListener("click", function () { state.bannerDismissed = true; render(); });
+
+  el.themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { store.setItem(K.theme, next); } catch (e) {}
+  });
+
+  function applyTheme(mode) {
+    document.documentElement.dataset.theme = mode;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", mode === "dark" ? "#0b1220" : "#1d4ed8");
+  }
+
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    el.installBtn.classList.remove("hidden");
+  });
+  el.installBtn.addEventListener("click", function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function (choice) {
+      if (choice.outcome === "accepted") el.installBtn.classList.add("hidden");
+      deferredPrompt = null;
+    });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target.matches("input, textarea, select")) {
+      if (e.key === "Escape") { hideModal("actionOverlay"); hideModal("importOverlay"); hideModal("settingsOverlay"); }
+      return;
+    }
+    if (e.key === "n") { e.preventDefault(); openActionModal(null); }
+    else if (e.key === "/") { e.preventDefault(); el.search.focus(); }
+    else if (e.key === "Escape") { hideModal("actionOverlay"); hideModal("importOverlay"); hideModal("settingsOverlay"); }
+  });
+
+  var refreshTimer = null;
+  function setupAutoRefresh() {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = null;
+    var mins = Number(state.cfg.autoRefreshMin) || 0;
+    if (mins > 0 && bridgeUrl()) {
+      refreshTimer = setInterval(function () { if (document.visibilityState === "visible") loadItems(true); }, mins * 60000);
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && bridgeUrl()) loadItems(true);
+  });
+
+  /* ---------------- boot ---------------- */
+  (function boot() {
+    var savedTheme = store.getItem(K.theme);
+    applyTheme(savedTheme === "dark" ? "dark" : (savedTheme === "light" ? "light" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")));
+
+    el.scriptUrlInput.value = state.cfg.url || "";
+
+    if (!state.items.length && !bridgeUrl()) {
+      demoSeed();
+      state.bannerDismissed = false;
+      renderBanner();
+    }
+
+    render();
+    renderQueueInfo();
+    loadItems(false);
+    setupAutoRefresh();
+
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+
+    // re-sync when the tab comes back after a while
+    window.addEventListener("online", function () { if (bridgeUrl() && state.queue.length) flushQueue(); });
+  })();
+})();
+</script>
+</body>
+</html>
